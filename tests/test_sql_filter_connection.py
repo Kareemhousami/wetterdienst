@@ -139,6 +139,9 @@ while True:
             probe.connect(("127.0.0.1", self.port))
             with self._changed:
                 assert self._changed.wait_for(lambda: port in self._seen, timeout=30), "the listener did not answer"
+                # the system may give the port to a later connection, which is no probe
+                self._probes.remove(port)
+                self._seen.remove(port)
                 return self.count
         finally:
             probe.close()
@@ -198,6 +201,13 @@ def test_the_listener_counts_the_connections_made_to_it(loopback: _Loopback) -> 
         with socket.create_connection(("127.0.0.1", loopback.listener.port), timeout=10):
             pass
         assert loopback.hits() == made
+
+
+def test_the_listener_forgets_the_port_of_an_answered_probe(loopback: _Loopback) -> None:
+    """A later connection that is given the port of an earlier probe is counted (GH-5097)."""
+    assert loopback.hits() == 0
+    assert loopback.listener._probes == set()  # noqa: SLF001
+    assert loopback.listener._seen == set()  # noqa: SLF001
 
 
 def test_a_connection_that_may_fetch_what_it_lacks_asks_the_listener(loopback: _Loopback) -> None:
