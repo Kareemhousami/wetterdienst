@@ -47,6 +47,7 @@ from wetterdienst.core.util import (
     too_few_for_an_interpolation,
     unanswerable_at_elevation,
     walk_was_done_at,
+    warn_missing_elevations_in_ranking,
     widest_station_distance,
     zero_elevation_is_unknown,
 )
@@ -384,6 +385,7 @@ def request_stations(  # noqa: C901, PLR0915
         ),
     )
     left_out.warn()
+    warn_missing_elevations_in_ranking(unanswerable, dropped_for_elevation, elevation, too_few=too_few)
     return stations_dict, param_dict, dropped_for_elevation, too_few
 
 

@@ -36,6 +36,7 @@ from wetterdienst.core.util import (
     require_elevation_for_pressure,
     unanswerable_at_elevation,
     walk_was_done_at,
+    warn_missing_elevations_in_ranking,
     widest_station_distance,
     zero_elevation_is_unknown,
 )
@@ -236,6 +237,7 @@ def request_stations(
         ),
     )
     left_out.warn()
+    warn_missing_elevations_in_ranking(unanswerable, dropped_for_elevation, elevation)
     return stations_dict, param_dict, dropped_for_elevation
 
 

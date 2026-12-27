@@ -618,6 +618,31 @@ def no_elevation_in_reach_error(
     return NoStationsWithElevationError(msg)
 
 
+def warn_missing_elevations_in_ranking(
+    unanswerable: set[tuple[str, str, str]],
+    dropped_for_elevation: dict[tuple[str, str, str], DroppedForElevation],
+    elevation: float | None,
+    *,
+    too_few: Collection[tuple[str, str, str]] = (),
+) -> None:
+    """Name parameters the ranking rules out even if the walk stopped before their first reading (GH-5179).
+
+    Leave actual exclusions to `report_elevation_exclusions`. The ranking alone tells us about heights,
+    not whether a station had a reading to lose, so it warrants a warning on a mixed request, not a refusal.
+    """
+    missing = unanswerable.difference(dropped_for_elevation)
+    if not missing:
+        return
+    listing = ", ".join("/".join(key) for key in sorted(missing))
+    advice = _TOO_FEW_STATIONS if missing <= set(too_few) else ""
+    warn_response(
+        log,
+        "elevation-unknown",
+        f"No station in reach for {listing} reports a usable elevation for an estimate at {elevation} m. "
+        f"{_ASK_INSTEAD}{advice}",
+    )
+
+
 def parameters_out_of_range(param_dict: dict, options: Options, station_distance: float) -> set[tuple[str, str, str]]:
     """Find the parameters of the walk no station this far out, or further, can still be taken for (GH-4556).
 

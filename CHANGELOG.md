@@ -18,6 +18,8 @@ Types of changes:
 
 ### Fixed
 
+- `summarize` and `interpolate` now warn when no station in a parameter's radius has a usable
+  elevation, even if the search stops before reaching its first reading (GH-5179).
 - **Breaking**: `interpolate` with an elevation (also `interpolate_by_station_id`, which asks at the
   station's height) answered empty or null without a word where one to three stations of unknown
   height were in reach and no station of known height gave the parameter. With nothing else to answer, it is now

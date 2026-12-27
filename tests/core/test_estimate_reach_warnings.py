@@ -1729,6 +1729,30 @@ def test_a_parameter_that_takes_no_station_beside_one_that_answers_is_told_and_n
     assert result.df.drop_nulls("value")["parameter"].to_list() == ["precipitation_amount"]
 
 
+@pytest.mark.parametrize("estimate", ESTIMATES)
+def test_the_ranking_can_rule_out_temperature_before_the_walk_reaches_it(
+    monkeypatch: pytest.MonkeyPatch, estimate: str
+) -> None:
+    """Precipitation runs out of reach at 20 km, before the temperature station at 33 km (GH-5179)."""
+    stations = {"10001": (52.1, 8.0, "Near"), "10002": (52.3, 8.0, "Far")}
+    readings = {"10001": {"precipitation_amount": {DAY: 2.0}}, "10002": {"temperature_air_mean_2m": {DAY: 15.0}}}
+    _serve(monkeypatch, stations, readings, elevations=dict.fromkeys(stations))
+    options = Options(geo_station_distance={"precipitation_amount": 20})
+    begin_response()
+
+    result = getattr(_request(TEMPERATURE, PRECIPITATION, options=options), estimate)(INSIDE, elevation=500.0)
+
+    (warning,) = _told("elevation-unknown")
+    assert TEMPERATURE in warning["message"]
+    assert PRECIPITATION not in warning["message"]
+    assert ("needs four stations" in warning["message"]) == (estimate == "interpolate")
+    if estimate == "summarize":
+        assert result.df.drop_nulls("value")["parameter"].to_list() == ["precipitation_amount"]
+    else:
+        (geometry,) = _told(POINT_NOT_SURROUNDED)
+        assert geometry["parameter"] == PRECIPITATION
+
+
 @pytest.mark.parametrize("listed", [1, 3])
 def test_an_interpolation_that_answers_nothing_else_is_refused(monkeypatch: pytest.MonkeyPatch, listed: int) -> None:
     """Too few stations for precipitation too: nothing is answered and temperature has no station, so refused."""
