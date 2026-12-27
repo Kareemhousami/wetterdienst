@@ -138,8 +138,10 @@ Every row names them, and the stations can differ from one timestamp to the next
 - **Null values, `point-not-surrounded`:** no four stations surround the point, such as at a coast or the edge of a
   network. Raise the radius, or use `summarize`.
 - **Missing or null with an elevation, `elevation-unknown`:** stations of unknown height were left out, and the rest
-  cannot answer. If nothing is answered and a parameter has no station left, the request fails with
-  `NoStationsWithElevationError`.
+  cannot answer. When you ask for several parameters, the station list can already show that none of the stations
+  in one parameter's radius has a usable height. You get a warning for that parameter even if the search stops
+  before its first reading. If nothing is answered and a parameter lost all its readings to unknown heights, the
+  request fails with `NoStationsWithElevationError`.
 - **Null at some or all timestamps, no warning:** no surrounding group of four among the stations read has all its
   readings then.
 - **Null although a station farther out has a reading:** both estimates stop reading stations once enough have values
